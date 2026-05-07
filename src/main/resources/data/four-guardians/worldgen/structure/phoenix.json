@@ -1,0 +1,14 @@
+{
+  "type": "four-guardians:phoenix",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": { "above_bottom": 35 },
+    "max_inclusive": { "above_bottom": 50 }
+  },
+  "cross_count_min": 1,
+  "cross_count_max": 3,
+  "side_branch_chance": 0.75
+}

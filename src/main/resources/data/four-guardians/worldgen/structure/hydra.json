@@ -1,0 +1,18 @@
+{
+  "type": "four-guardians:hydra",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "above_bottom": 40
+    },
+    "max_inclusive": {
+      "above_bottom": 55
+    }
+  },
+  "arena_count_min": 2,
+  "arena_count_max": 4,
+  "branch_chance": 0.65
+}

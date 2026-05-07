@@ -1,0 +1,96 @@
+{
+  "id": "shadow_fist",
+  "archetype": "skirmisher",
+  "theme": "sand",
+  "form": "azurelib",
+  "render": {
+    "backend": "azurelib",
+    "assets": {
+      "geo":       "deci-lib:geo/shadow_fist.geo.json",
+      "animation": "deci-lib:animations/rogue.animations.json",
+      "texture":   "deci-lib:textures/entity/shadow_fist.png"
+    },
+    "loops": {
+      "idle":   "animation.mob.idle_calm",
+      "idle_hostile":   "animation.mob.martial_stance",
+      "moving": "animation.mob.walk_calm",
+      "moving_hostile": "animation.mob.martial_stance",
+      "running": "animation.mob.running"
+
+    }
+  },
+  "tuning": {
+    "health":    "MEDIUM",
+    "damage":    "LOW",
+    "speed":     "HIGH",
+    "detection": "MEDIUM"
+  },
+  "attributes": {
+    "max_health": 40.0,
+    "attack_damage": 5.0,
+    "melee_range":   3.5
+  },
+  "features": [
+    {
+      "type":         "idle",
+      "mode":         "wander",
+      "wander_range": 5.0,
+      "pause_ticks":  20
+    },
+    {
+      "type":           "melee",
+      "cooldown_ticks": 20,
+      "animations": {
+        "on_action": "animation.mob.punch_1"
+      }
+    },
+    {
+      "type":                  "ambush_attack",
+      "ability_id":            "sand_vanish",
+      "cooldown_ticks":        200,
+      "min_cooldown_ticks":    60,
+      "hidden_duration_ticks": 40,
+      "movement_mode":         "strafe",
+      "surface_mode":          "behind",
+      "strafe_radius":         4.5,
+      "burrow_mode":           true,
+      "priority":              18,
+      "on_tick_particles":     "dust_trail",
+      "on_interrupt_particles":"smoke_burst",
+      "animations": {
+        "on_complete": "animation.mob.swing1"
+      }
+    },
+    {
+      "type":                  "charge",
+      "ability_id":            "sand_dash",
+      "cooldown_ticks":        80,
+      "windup_ticks":          4,
+      "release_delay":         10,
+      "release_type":          "arc",
+      "half_angle_deg":        50.0,
+      "range":                 3.0,
+      "coeff":                 0.9,
+      "charge_speed":          2.2,
+      "upwards_speed":         0.1,
+      "on_start_particles":    "poof_burst",
+      "on_complete_particles": "sweep_arc",
+      "animations": {
+        "on_windup":  "animation.mob.trickster.roll",
+        "on_release": "animation.mob.slashtwo"
+      }
+    },
+    {
+      "type":           "sweep",
+      "ability_id":     "sand_swipe",
+      "cooldown_ticks": 28,
+      "min_cooldown":   8,
+      "half_angle_deg": 55.0,
+      "range":          2.5,
+      "coeff":          0.75,
+      "animations": {
+        "on_action": "animation.mob.slashtwo"
+      }
+    }
+  ]
+}

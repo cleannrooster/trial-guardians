@@ -1,0 +1,14 @@
+{
+  "mob_id": "minotaur",
+  "category": "monster",
+  "spawns": [
+    {
+      "weight": 0,
+      "group_size": [1, 1],
+      "biomes": ["#minecraft:is_overworld"],
+      "dimension": "minecraft:overworld",
+      "light_level": { "min": 0, "max": 15 },
+      "conditions": ["on_ground"]
+    }
+  ]
+}

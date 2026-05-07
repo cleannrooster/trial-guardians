@@ -1,0 +1,15 @@
+{
+  "type": "four-guardians:minotaur",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": { "above_bottom": 30 },
+    "max_inclusive": { "above_bottom": 45 }
+  },
+  "burrow_count_min": 3,
+  "burrow_count_max": 5,
+  "dead_end_chance": 0.70,
+  "branch_depth": 3
+}

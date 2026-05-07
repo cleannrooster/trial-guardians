@@ -1,0 +1,11 @@
+{
+  "item.decilib.phoenix_spawn_egg": "Guardian of the Phoenix Spawn Egg",
+  "item.decilib.minotaur_spawn_egg": "Guardian of the Minotaur Spawn Egg",
+  "item.decilib.hydra_spawn_egg": "Guardian of the Hydra Spawn Egg",
+
+  "entity.decilib.phoenix": "Guardian of the Phoenix",
+  "entity.decilib.minotaur": "Guardian of the Minotaur",
+  "entity.decilib.hydra": "Guardian of the Hydra"
+
+
+}

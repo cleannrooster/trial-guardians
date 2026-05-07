@@ -1,0 +1,17 @@
+{
+  "structures": [
+    {
+      "structure": "four-guardians:minotaur",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 8,
+    "salt": 384756291,
+    "frequency_reduction_method": "default",
+    "frequency": 0.35,
+    "locate_offset": [0, 0, 0]
+  }
+}

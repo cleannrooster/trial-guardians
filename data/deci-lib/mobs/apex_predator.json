@@ -1,0 +1,107 @@
+{
+  "id": "apex_predator",
+  "archetype": "bruiser",
+  "theme": "beast",
+  "form": "azurelib",
+
+  "render": {
+    "backend": "azurelib",
+    "assets": {
+      "geo":       "deci-lib:geo/bear.geo.json",
+      "animation": "deci-lib:animations/bear.animations.json",
+      "texture":   "deci-lib:textures/entity/bear.png"
+    },
+    "loops": {
+      "idle": "bear.anim.idle",
+      "idle_hostile": "bear.anim.idle",
+      "moving": "bear.anim.moving",
+      "moving_hostile": "bear.anim.moving",
+      "running": "bear.anim.moving2"
+    }
+  },
+  "scale": {
+    "width": 1.2,
+    "height": 2.8
+  },
+  "tuning": {
+    "health": "HIGH",
+    "damage": "HIGH",
+    "speed": "MEDIUM",
+    "detection": "HIGH"
+  },
+
+  "attributes": {
+    "max_health": 60.0,
+    "attack_damage": 10.0,
+    "melee_range": 3.0,
+    "knockback_resistance": 0.5
+  },
+
+  "features": [
+    {
+      "type": "idle",
+      "mode": "wander",
+      "wander_range": 6.0,
+      "pause_ticks": 40,
+      "scan_interval_ticks": 30
+    },
+
+    {
+      "type": "charge",
+      "ability_id": "ground_slam",
+      "cooldown_ticks": 120,
+      "min_cooldown_ticks": 80,
+      "charge_speed":          0,
+      "upwards_speed":         0,
+      "windup_ticks": 12,
+      "release_delay": 20,
+
+      "release_type": "radial",
+      "range": 4.5,
+      "coeff": 2.5,
+
+      "priority": 120,
+
+      "on_start_particles": "smoke_burst",
+      "on_complete_particles": "smoke_ring",
+
+      "animations": {
+        "on_windup": "bear.anim.slam"
+      }
+    },
+
+    {
+      "type": "charge",
+      "ability_id": "swipe",
+      "cooldown_ticks": 120,
+      "min_cooldown_ticks": 80,
+      "charge_speed":          0,
+      "upwards_speed":         0,
+      "windup_ticks": 10,
+      "release_delay": 6,
+
+      "release_type": "arc",
+      "range": 4.5,
+      "coeff": 1.5,
+
+      "priority": 100,
+
+      "on_start_particles": "smoke_burst",
+      "on_complete_particles": "sweep_arc",
+
+      "animations": {
+        "on_windup": "bear.anim.swipe1"
+      }
+    },
+
+    {
+      "type": "melee",
+      "cooldown_ticks": 15,
+      "priority": 60,
+
+      "animations": {
+        "on_action": "bear.anim.swipe2"
+      }
+    }
+  ]
+}

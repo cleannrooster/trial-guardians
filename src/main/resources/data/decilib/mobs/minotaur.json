@@ -1,0 +1,118 @@
+{
+  "id": "minotaur",
+  "archetype": "bruiser",
+  "theme": "fantasy",
+  "form": "azurelib",
+  "sounds": {
+    "hurt": "minecraft:item.wolf_armor.crack"
+  },
+  "render": {
+    "backend": "azurelib",
+    "assets": {
+      "geo":       "four-guardians:geo/minotaur.geo.json",
+      "animation": "four-guardians:animations/minotaur.animation.json",
+      "texture":   "four-guardians:textures/entity/minotaur.png"
+    },
+    "loops": {
+      "idle":   "minotaur.idle_calm",
+      "idle_hostile":   "minotaur.idle",
+      "moving": "minotaur.walking.hostile",
+      "moving_hostile": "minotaur.walking.hostile"
+    }
+  },
+
+  "scale": {
+    "width":  1.8,
+    "height": 3.5
+  },
+
+  "tuning": {
+    "health":    "HIGH",
+    "damage":    "HIGH",
+    "speed":     "MEDIUM",
+    "detection": "HIGH"
+  },
+
+  "attributes": {
+    "max_health":           200.0,
+    "attack_damage":         10.0,
+    "movement_speed":         0.25,
+    "follow_range":          28.0,
+    "knockback_resistance":   0.5,
+    "melee_range":            5.5
+  },
+
+  "features": [
+    {
+      "type":                "idle",
+      "mode":                "still",
+      "scan_interval_ticks": 40
+    },
+    {
+      "type":                  "charge",
+      "ability_id":            "guardian_gore",
+      "cooldown_ticks":        200,
+      "min_cooldown":           60,
+      "windup_ticks":           25,
+      "release_delay":           15,
+      "release_type":          "radial",
+      "half_angle_deg":         55.0,
+      "range":                   5.0,
+      "coeff":                   1.1,
+      "charge_speed":            2.0,
+      "upwards_speed":           0.05,
+      "priority":               22,
+      "on_start_particles":    "poof_burst",
+      "on_complete_particles": "smoke_ring",
+      "sounds": {
+        "on_release": "minecraft:entity.generic.explode"
+      },
+      "animations": {
+        "on_windup": "minotaur.slam"
+      }
+    },
+    {
+      "type":                  "charge",
+      "ability_id":            "guardian_slam_windup",
+      "cooldown_ticks":         160,
+      "min_cooldown":           60,
+      "windup_ticks":           25,
+      "release_delay":           15,
+      "release_type":          "radial",
+      "range":                   6.0,
+      "coeff":                   1.4,
+      "charge_speed":            0,
+      "upwards_speed":           0,
+      "priority":               60,
+      "state":                  "ATTACKING_MELEE",
+      "on_start_particles":    "poof_burst",
+      "on_complete_particles": "smoke_ring",
+      "sounds": {
+        "on_release": "minecraft:entity.generic.explode"
+      },
+      "animations": {
+        "on_windup": "minotaur.slam"
+      }
+    },
+    {
+      "type":           "melee",
+      "cooldown_ticks": 30,
+      "animations": {
+        "on_action": "minotaur.swing_2"
+      },
+      "sounds": {
+        "on_action": "minecraft:entity.player.attack.sweep"
+      }
+    },
+    {
+      "type":           "frenzy",
+      "ability_id": "minotaur_frenzy",
+      "cooldown_ticks": 400,
+      "duration_ticks": 160,
+      "range": 5,
+      "speed": 1.2,
+      "frenzy_loop_anim": "minotaur.swing_1",
+      "priority": 50
+    }
+  ]
+}
