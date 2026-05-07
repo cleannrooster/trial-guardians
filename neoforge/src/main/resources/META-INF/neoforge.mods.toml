@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "CC0-1.0"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config = "trial_guardians.mixins.json"
+
+[[mods]]
+modId = "trial_guardians"
+version = "${version}"
+displayName = "Four Guardians"
+description = "Four guardian bosses with procedural dungeons."
+logoFile = "assets/trial_guardians/icon.png"
+
+[[dependencies.trial_guardians]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.trial_guardians]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.trial_guardians]]
+modId = "decilib"
+type = "required"
+versionRange = "[1.0.7,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.trial_guardians]]
+modId = "azurelib"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

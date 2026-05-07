@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "trial_guardians",
+	"version": "${version}",
+	"name": "Four Guardians",
+	"description": "Four guardian bosses with procedural dungeons.",
+	"authors": [
+		"cleannrooster"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"icon": "assets/trial_guardians/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.cleannrooster.guardians.TrialGuardiansFabric"
+		]
+	},
+	"accessWidener": "trial_guardians.accesswidener",
+	"mixins": [
+		"trial_guardians.mixins.json"
+	],
+	"depends": {
+		"fabricloader": "*",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"decilib": ">=1.0.7",
+		"azurelib": "~3.1.4"
+	}
+}

@@ -40,7 +40,11 @@
       "Bash(javap -p -c com/cleannrooster/decilib/spawn/MobSpawnConfigLoader.class)",
       "Bash(grep -A 50 'lambda$register')",
       "Bash(javap -p -c com/cleannrooster/decilib/spawn/SpawnCondition.class)",
-      "Bash(javap -p -verbose net/minecraft/block/spawner/TrialSpawnerConfig.class)"
+      "Bash(javap -p -verbose net/minecraft/block/spawner/TrialSpawnerConfig.class)",
+      "Bash(cp -r src/main/java/com common/src/main/java/)",
+      "Bash(cp -r src/main/resources/assets common/src/main/resources/)",
+      "Bash(cp -r src/main/resources/data common/src/main/resources/)",
+      "Bash(xargs sed *)"
     ]
   }
 }

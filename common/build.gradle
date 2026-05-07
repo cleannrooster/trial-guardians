@@ -1,0 +1,14 @@
+architectury {
+    common(rootProject.enabled_platforms.split(","))
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/trial_guardians.accesswidener")
+}
+
+dependencies {
+    // Fabric Loader for @Environment annotations — do NOT use other Fabric Loader classes here.
+    modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+    // Fabric API for compilation of common code that references it.
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$project.fabric_api_version"
+}
