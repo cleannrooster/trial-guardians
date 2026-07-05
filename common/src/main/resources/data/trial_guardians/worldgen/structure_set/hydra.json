@@ -8,10 +8,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "spacing": 20,
-    "separation": 6,
-    "salt": 183746291,
-    "frequency_reduction_method": "default",
-    "frequency": 0.35,
-    "locate_offset": [0, 0, 0]
+    "separation": 8,
+    "frequency": 0.85,
+    "salt": 183746291
   }
 }

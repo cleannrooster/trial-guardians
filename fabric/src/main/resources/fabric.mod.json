@@ -25,7 +25,7 @@
 		"minecraft": "~1.21.1",
 		"java": ">=21",
 		"fabric-api": "*",
-		"decilib": ">=1.0.7",
+		"decilib": ">=1.0.8",
 		"azurelib": "~3.1.4"
 	}
 }

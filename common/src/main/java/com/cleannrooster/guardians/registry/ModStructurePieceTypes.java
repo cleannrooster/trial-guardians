@@ -6,6 +6,7 @@ import net.minecraft.structure.StructurePieceType;
 import net.minecraft.util.Identifier;
 
 import com.cleannrooster.guardians.TrialGuardians;
+import com.cleannrooster.guardians.worldgen.piece.EntranceShaftPiece;
 import com.cleannrooster.guardians.worldgen.piece.HydraLairPiece;
 import com.cleannrooster.guardians.worldgen.piece.MinotaurMazePiece;
 import com.cleannrooster.guardians.worldgen.piece.PhoenixForgePiece;
@@ -31,6 +32,13 @@ public final class ModStructurePieceTypes {
                     Registries.STRUCTURE_PIECE,
                     Identifier.of(TrialGuardians.MOD_ID, "minotaur_maze_piece"),
                     MinotaurMazePiece::fromNbt
+            );
+
+    public static final StructurePieceType ENTRANCE_SHAFT_PIECE =
+            Registry.register(
+                    Registries.STRUCTURE_PIECE,
+                    Identifier.of(TrialGuardians.MOD_ID, "entrance_shaft_piece"),
+                    EntranceShaftPiece::fromNbt
             );
 
     /** Call from onInitialize() to trigger class loading and run the registrations above. */

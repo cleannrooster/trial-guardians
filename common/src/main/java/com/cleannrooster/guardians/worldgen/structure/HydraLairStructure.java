@@ -18,7 +18,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import net.minecraft.world.Heightmap;
+
+import com.cleannrooster.guardians.TrialGuardians;
 import com.cleannrooster.guardians.registry.ModStructureTypes;
+import com.cleannrooster.guardians.worldgen.piece.EntranceShaftPiece;
 import com.cleannrooster.guardians.worldgen.piece.HydraLairPiece;
 import com.cleannrooster.guardians.worldgen.piece.HydraLairPiece.PaletteKind;
 import com.cleannrooster.guardians.worldgen.piece.HydraLairPiece.RoomKind;
@@ -105,13 +109,28 @@ public class HydraLairStructure extends Structure {
         ChunkPos chunk = context.chunkPos();
         BlockPos origin = new BlockPos(chunk.getStartX(), startY, chunk.getStartZ());
 
-        List<HydraLairPiece> pieces = buildPieces(origin, context.random());
-        if (pieces.isEmpty()) return Optional.empty();
+        int shaftX = origin.getX();
+        int shaftZ = origin.getZ() + START_D / 2;
 
         return Optional.of(new StructurePosition(origin, collector -> {
+            List<HydraLairPiece> pieces = buildPieces(origin, context.random());
+            if (pieces.isEmpty()) return;
+
+            int shaftSurfaceY;
+            try {
+                shaftSurfaceY = context.chunkGenerator().getHeight(
+                        shaftX, shaftZ, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
+            } catch (Exception e) {
+                TrialGuardians.LOGGER.error("[TrialGuardians] HydraLairStructure shaft height check failed", e);
+                return;
+            }
+            EntranceShaftPiece shaft = new EntranceShaftPiece(
+                    EntranceShaftPiece.DungeonKind.HYDRA, shaftX, shaftZ, startY, shaftSurfaceY);
+
             for (HydraLairPiece piece : pieces) {
                 collector.addPiece(piece);
             }
+            collector.addPiece(shaft);
         }));
     }
 

@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#minecraft:is_badlands",
+    "#minecraft:is_savanna",
+    "#minecraft:has_structure/desert_pyramid",
+    { "id": "#c:is_badlands", "required": false },
+    { "id": "#c:is_desert", "required": false },
+    { "id": "#c:is_dry_overworld", "required": false },
+    { "id": "#c:is_savanna", "required": false },
+    { "id": "#c:is_peak", "required": false },
+    { "id": "#c:is_volcanic", "required": false },
+    { "id": "#c:is_jungle", "required": false },
+    { "id": "#c:is_mountain", "required": false },
+    { "id": "#terralith:reference/desert_all", "required": false },
+    { "id": "#terralith:reference/badlands_all", "required": false },
+    { "id": "#terralith:reference/savanna", "required": false },
+    { "id": "#terralith:volcanic", "required": false }
+  ]
+}

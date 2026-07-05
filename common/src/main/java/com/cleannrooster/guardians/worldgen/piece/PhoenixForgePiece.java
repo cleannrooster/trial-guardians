@@ -166,8 +166,15 @@ public class PhoenixForgePiece extends StructurePiece {
     }
 
     private BlockState forgeBlock(int x, int y, int z) {
-        int zone = posHash(x >> 2, y >> 1, z >> 2);
-        int fine = posHash(x, y, z) & 3;
+        int cx = (boundingBox.getMinX() + boundingBox.getMaxX()) / 2;
+        int cy = (boundingBox.getMinY() + boundingBox.getMaxY()) / 2;
+        int cz = (boundingBox.getMinZ() + boundingBox.getMaxZ()) / 2;
+        int px = Math.floorDiv(x - cx + 2, 5);
+        int py = Math.floorDiv(y - cy + 2, 5);
+        int pz = Math.floorDiv(z - cz + 2, 5);
+        int group = Math.floorMod(px * 3 + py * 5 + pz * 3, 8);
+        int zone  = group * 2 + (posHash(px, py, pz) & 1);
+        int fine  = posHash(px ^ 7, py ^ 13, pz ^ 3) & 3;
         return switch (paletteKind) {
             case STANDARD  -> standardForgeBlock(zone, fine);
             case CORRUPTED -> corruptedForgeBlock(zone, fine);
@@ -179,15 +186,15 @@ public class PhoenixForgePiece extends StructurePiece {
         return switch (zone) {
             case 0, 1, 2, 3, 4, 5 -> fine == 0 ? Blocks.CRACKED_NETHER_BRICKS.getDefaultState()
                                                 : Blocks.NETHER_BRICKS.getDefaultState();
-            case 6, 7, 8, 9 -> (fine <= 1)
-                ? Blocks.BLACKSTONE.getDefaultState()
-                : Blocks.POLISHED_BLACKSTONE.getDefaultState();
-            case 10, 11, 12 -> (fine <= 2)
-                ? Blocks.POLISHED_BASALT.getDefaultState()
-                : Blocks.BASALT.getDefaultState();
-            default -> switch (fine) {
-                case 0  -> Blocks.NETHERRACK.getDefaultState();
-                case 1  -> Blocks.BLACKSTONE.getDefaultState();
+            case 6, 7              -> fine <= 1 ? Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState()
+                                                : Blocks.POLISHED_BLACKSTONE.getDefaultState();
+            case 8, 9              -> fine <= 2 ? Blocks.POLISHED_BASALT.getDefaultState()
+                                                : Blocks.SMOOTH_BASALT.getDefaultState();
+            case 10, 11            -> fine <= 1 ? Blocks.POLISHED_BLACKSTONE.getDefaultState()
+                                                : Blocks.BLACKSTONE.getDefaultState();
+            default                -> switch (fine) {
+                case 0  -> Blocks.GILDED_BLACKSTONE.getDefaultState();
+                case 1  -> Blocks.CHISELED_POLISHED_BLACKSTONE.getDefaultState();
                 case 2  -> Blocks.CRACKED_NETHER_BRICKS.getDefaultState();
                 default -> Blocks.NETHER_BRICKS.getDefaultState();
             };
@@ -198,11 +205,12 @@ public class PhoenixForgePiece extends StructurePiece {
         return switch (zone) {
             case 0, 1, 2, 3, 4, 5 -> fine == 0 ? Blocks.NETHER_BRICKS.getDefaultState()
                                                 : Blocks.CRACKED_NETHER_BRICKS.getDefaultState();
-            case 6, 7, 8           -> fine <= 1 ? Blocks.SOUL_SOIL.getDefaultState()
+            case 6, 7              -> fine <= 1 ? Blocks.SOUL_SOIL.getDefaultState()
                                                 : Blocks.SOUL_SAND.getDefaultState();
-            case 9, 10, 11         -> (fine <= 1)
-                ? Blocks.BLACKSTONE.getDefaultState()
-                : Blocks.CRACKED_NETHER_BRICKS.getDefaultState();
+            case 8, 9              -> fine <= 1 ? Blocks.BLACKSTONE.getDefaultState()
+                                                : Blocks.CRACKED_NETHER_BRICKS.getDefaultState();
+            case 10, 11            -> fine <= 1 ? Blocks.SOUL_SOIL.getDefaultState()
+                                                : Blocks.BLACKSTONE.getDefaultState();
             default -> switch (fine) {
                 case 0  -> Blocks.SOUL_SOIL.getDefaultState();
                 case 1  -> Blocks.CRACKED_NETHER_BRICKS.getDefaultState();
@@ -216,12 +224,12 @@ public class PhoenixForgePiece extends StructurePiece {
         return switch (zone) {
             case 0, 1, 2, 3, 4, 5 -> fine <= 1 ? Blocks.POLISHED_BLACKSTONE.getDefaultState()
                                                 : Blocks.BLACKSTONE.getDefaultState();
-            case 6, 7, 8           -> fine == 0
+            case 6, 7              -> fine == 0
                 ? Blocks.CHISELED_POLISHED_BLACKSTONE.getDefaultState()
                 : Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
-            case 9, 10             -> fine <= 1 ? Blocks.GILDED_BLACKSTONE.getDefaultState()
+            case 8, 9              -> fine <= 1 ? Blocks.GILDED_BLACKSTONE.getDefaultState()
                                                 : Blocks.POLISHED_BLACKSTONE.getDefaultState();
-            case 11, 12            -> fine <= 1 ? Blocks.POLISHED_BASALT.getDefaultState()
+            case 10, 11            -> fine <= 1 ? Blocks.POLISHED_BASALT.getDefaultState()
                                                 : Blocks.BASALT.getDefaultState();
             default -> switch (fine) {
                 case 0  -> Blocks.POLISHED_BLACKSTONE.getDefaultState();
@@ -232,10 +240,15 @@ public class PhoenixForgePiece extends StructurePiece {
         };
     }
 
-    private BlockState forgeFloorBlock(Random r) {
-        float f = r.nextFloat();
-        if (f < 0.70f) return Blocks.NETHER_BRICKS.getDefaultState();
-        if (f < 0.85f) return Blocks.CRACKED_NETHER_BRICKS.getDefaultState();
+    private BlockState forgeFloorBlock(int x, int z) {
+        int cx = (boundingBox.getMinX() + boundingBox.getMaxX()) / 2;
+        int cz = (boundingBox.getMinZ() + boundingBox.getMaxZ()) / 2;
+        int px = Math.floorDiv(x - cx + 2, 5);
+        int pz = Math.floorDiv(z - cz + 2, 5);
+        int group = Math.floorMod(px * 3 + pz * 5, 8);
+        int h = group * 2 + (posHash(px, 0, pz) & 1);
+        if (h < 11) return Blocks.NETHER_BRICKS.getDefaultState();
+        if (h < 14) return Blocks.CRACKED_NETHER_BRICKS.getDefaultState();
         return Blocks.MAGMA_BLOCK.getDefaultState();
     }
 
@@ -299,7 +312,7 @@ public class PhoenixForgePiece extends StructurePiece {
         int[] b = platformBounds(x1, z1, x2, z2);
         for (int x = b[0]; x <= b[2]; x++)
             for (int z = b[1]; z <= b[3]; z++)
-                place(world, chunkBox, x, y1, z, forgeFloorBlock(r));
+                place(world, chunkBox, x, y1, z, forgeFloorBlock(x, z));
 
         // Walkways bridging the pit at each connected door.
         addConnectionWalkways(world, chunkBox, x1, y1, z1, x2, z2);
@@ -307,8 +320,15 @@ public class PhoenixForgePiece extends StructurePiece {
         // Doorway openings.
         carveOpenings(world, chunkBox, x1, y1, z1, x2, z2);
 
+        // Wall and ceiling modules — after openings so trim never re-fills a doorway.
+        addForgeFloorBorder(world, chunkBox, x1, y1, z1, x2, z2);
+        addForgeWallTrim(world, chunkBox, x1, y1, z1, x2, y2, z2);
+
         // Uneven ceiling — before lanterns so lanterns overwrite depth blocks.
         addCeilingDepth(world, chunkBox, x1, y1, z1, x2, y2, z2);
+
+        // Ceiling ribs after depth variation so ribs are on the final ceiling surface.
+        addForgeCeilingRibs(world, chunkBox, x1, y1, z1, x2, y2, z2);
 
         // Hanging lanterns.
         addLanterns(world, chunkBox, x1, y1, z1, x2, y2, z2);
@@ -338,6 +358,8 @@ public class PhoenixForgePiece extends StructurePiece {
             place(world, chunkBox, midX - 1, y1 + 2, midZ, Blocks.FIRE.getDefaultState());
             place(world, chunkBox, midX + 1, y1 + 2, midZ, Blocks.FIRE.getDefaultState());
         }
+
+        addForgeDecorations(world, chunkBox, r, x1, y1, z1, x2, z2);
     }
 
     // ── Connection walkways ───────────────────────────────────────────────────
@@ -374,6 +396,107 @@ public class PhoenixForgePiece extends StructurePiece {
             for (int z = cz - 1; z <= cz + 1; z++)
                 for (int x = x1 + 1; x < px1; x++)
                     place(world, chunkBox, x, y1, z, brick);
+    }
+
+    // ── Wall and ceiling modules ──────────────────────────────────────────────
+
+    /**
+     * Polished blackstone brick border ring around the walkable platform floor.
+     * Skipped for narrow hall types.
+     * Skips the 3-wide gap on each connected platform edge so the walkway entry
+     * isn't interrupted by a trim block at the junction.
+     */
+    private void addForgeFloorBorder(StructureWorldAccess world, BlockBox chunkBox,
+                                      int x1, int y1, int z1, int x2, int z2) {
+        if (kind == RoomKind.HALL || kind == RoomKind.SIDE_HALL) return;
+        int[] b = platformBounds(x1, z1, x2, z2);
+        int px1 = b[0], pz1 = b[1], px2 = b[2], pz2 = b[3];
+        int cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+        boolean hasN = (connectionMask & NORTH_BIT) != 0;
+        boolean hasS = (connectionMask & SOUTH_BIT) != 0;
+        boolean hasE = (connectionMask & EAST_BIT)  != 0;
+        boolean hasW = (connectionMask & WEST_BIT)  != 0;
+        BlockState trim = Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
+        for (int x = px1; x <= px2; x++) {
+            if (!hasN || Math.abs(x - cx) > 1) place(world, chunkBox, x, y1, pz1, trim);
+            if (!hasS || Math.abs(x - cx) > 1) place(world, chunkBox, x, y1, pz2, trim);
+        }
+        for (int z = pz1 + 1; z <= pz2 - 1; z++) {
+            if (!hasW || Math.abs(z - cz) > 1) place(world, chunkBox, px1, y1, z, trim);
+            if (!hasE || Math.abs(z - cz) > 1) place(world, chunkBox, px2, y1, z, trim);
+        }
+    }
+
+    /**
+     * Wall trim: gilded blackstone base strip at y1+1, chiseled polished blackstone cap
+     * strip at y2-1 on all four wall faces. For halls, adds polished basalt pilasters
+     * every 5 blocks on side walls to break up the long surface.
+     * Called after openings are carved so trim never re-fills a doorway.
+     */
+    private void addForgeWallTrim(StructureWorldAccess world, BlockBox chunkBox,
+                                   int x1, int y1, int z1, int x2, int y2, int z2) {
+        BlockState base = Blocks.GILDED_BLACKSTONE.getDefaultState();
+        BlockState cap  = Blocks.CHISELED_POLISHED_BLACKSTONE.getDefaultState();
+        int midX = (x1 + x2) / 2, midZ = (z1 + z2) / 2;
+        boolean hasN = (connectionMask & NORTH_BIT) != 0;
+        boolean hasS = (connectionMask & SOUTH_BIT) != 0;
+        boolean hasE = (connectionMask & EAST_BIT)  != 0;
+        boolean hasW = (connectionMask & WEST_BIT)  != 0;
+        // Base strip at y1+1, skipping the doorway 3-wide gap.
+        for (int x = x1; x <= x2; x++) {
+            if (!hasN || Math.abs(x - midX) > 1) place(world, chunkBox, x, y1 + 1, z1, base);
+            if (!hasS || Math.abs(x - midX) > 1) place(world, chunkBox, x, y1 + 1, z2, base);
+        }
+        for (int z = z1 + 1; z <= z2 - 1; z++) {
+            if (!hasW || Math.abs(z - midZ) > 1) place(world, chunkBox, x1, y1 + 1, z, base);
+            if (!hasE || Math.abs(z - midZ) > 1) place(world, chunkBox, x2, y1 + 1, z, base);
+        }
+        // Cap strip at y2-1 (above doorway height — no skip needed).
+        for (int x = x1; x <= x2; x++) {
+            place(world, chunkBox, x, y2 - 1, z1, cap);
+            place(world, chunkBox, x, y2 - 1, z2, cap);
+        }
+        for (int z = z1 + 1; z <= z2 - 1; z++) {
+            place(world, chunkBox, x1, y2 - 1, z, cap);
+            place(world, chunkBox, x2, y2 - 1, z, cap);
+        }
+        // Hall pilasters on long-axis side walls every 5 blocks.
+        if (kind == RoomKind.HALL) {
+            BlockState pilaster = Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
+            for (int z = z1 + 4; z <= z2 - 2; z += 5)
+                for (int y = y1 + 2; y <= y2 - 2; y++) {
+                    place(world, chunkBox, x1, y, z, pilaster);
+                    place(world, chunkBox, x2, y, z, pilaster);
+                }
+        } else if (kind == RoomKind.SIDE_HALL) {
+            BlockState pilaster = Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
+            for (int x = x1 + 4; x <= x2 - 2; x += 5)
+                for (int y = y1 + 2; y <= y2 - 2; y++) {
+                    place(world, chunkBox, x, y, z1, pilaster);
+                    place(world, chunkBox, x, y, z2, pilaster);
+                }
+        }
+    }
+
+    /**
+     * Ceiling ribs: polished basalt strips at y2-1 every 4 blocks along the long axis.
+     * The forge's taller rooms benefit from tighter rib spacing — more grandiose overhead.
+     * Lanterns placed after overwrite rib blocks at their chain positions.
+     */
+    private void addForgeCeilingRibs(StructureWorldAccess world, BlockBox chunkBox,
+                                      int x1, int y1, int z1, int x2, int y2, int z2) {
+        if (y2 - y1 < 4) return;
+        BlockState rib = Blocks.POLISHED_BASALT.getDefaultState();
+        boolean longerZ = (z2 - z1) >= (x2 - x1);
+        if (longerZ) {
+            for (int z = z1 + 3; z <= z2 - 2; z += 4)
+                for (int x = x1 + 1; x <= x2 - 1; x++)
+                    place(world, chunkBox, x, y2 - 1, z, rib);
+        } else {
+            for (int x = x1 + 3; x <= x2 - 2; x += 4)
+                for (int z = z1 + 1; z <= z2 - 1; z++)
+                    place(world, chunkBox, x, y2 - 1, z, rib);
+        }
     }
 
     // ── Door openings ─────────────────────────────────────────────────────────
@@ -438,8 +561,9 @@ public class PhoenixForgePiece extends StructurePiece {
         BlockState chain   = Blocks.CHAIN.getDefaultState();
         BlockState lantern = Blocks.LANTERN.getDefaultState()
                                      .with(LanternBlock.HANGING, true);
-        for (int x = x1 + 3; x <= x2 - 2; x += 6) {
-            for (int z = z1 + 3; z <= z2 - 2; z += 6) {
+        // Denser grid — forge should feel hot and well-lit.
+        for (int x = x1 + 3; x <= x2 - 2; x += 5) {
+            for (int z = z1 + 3; z <= z2 - 2; z += 5) {
                 place(world, chunkBox, x, y2 - 1, z, chain);
                 place(world, chunkBox, x, y2 - 2, z, lantern);
             }
@@ -508,6 +632,75 @@ public class PhoenixForgePiece extends StructurePiece {
         }
     }
 
+    // ── Decoration pool ───────────────────────────────────────────────────────
+
+    private void addForgeDecorations(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                                     int x1, int y1, int z1, int x2, int z2) {
+        // Narrow halls and the boss chamber have their own visual language.
+        if (kind == RoomKind.HALL || kind == RoomKind.SIDE_HALL
+                || kind == RoomKind.BOSS_FORGE || kind == RoomKind.START) return;
+
+        int[] b = platformBounds(x1, z1, x2, z2);
+        int px1 = b[0], pz1 = b[1], px2 = b[2], pz2 = b[3];
+
+        int pick = r.nextInt(3);
+        switch (pick) {
+            case 0 -> placeBrazier(world, chunkBox, r, px1, y1, pz1, px2, pz2);
+            case 1 -> placeAshPile(world, chunkBox, r, px1, y1, pz1, px2, pz2);
+            case 2 -> placeForgeVent(world, chunkBox, r, x1, y1, z1, x2, z2);
+        }
+        if (r.nextFloat() < 0.45f) {
+            // Secondary: a second brazier or ash pile on the opposite side.
+            if (pick == 0) placeAshPile(world, chunkBox, r, px1, y1, pz1, px2, pz2);
+            else           placeBrazier(world, chunkBox, r, px1, y1, pz1, px2, pz2);
+        }
+    }
+
+    /** Polished blackstone pedestal + campfire at a platform corner, flanking chains. */
+    private void placeBrazier(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                              int px1, int y1, int pz1, int px2, int pz2) {
+        if (px2 - px1 < 3 || pz2 - pz1 < 3) return;
+        int bx = r.nextBoolean() ? px1 + 1 : px2 - 1;
+        int bz = r.nextBoolean() ? pz1 + 1 : pz2 - 1;
+        place(world, chunkBox, bx, y1 + 1, bz, Blocks.POLISHED_BLACKSTONE.getDefaultState());
+        place(world, chunkBox, bx, y1 + 2, bz,
+              Blocks.CAMPFIRE.getDefaultState().with(Properties.LIT, true));
+        BlockState chain = Blocks.CHAIN.getDefaultState();
+        place(world, chunkBox, bx - 1, y1 + 2, bz, chain);
+        place(world, chunkBox, bx + 1, y1 + 2, bz, chain);
+    }
+
+    /** 3 soul sand blocks + bone block on top at a random interior platform position. */
+    private void placeAshPile(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                              int px1, int y1, int pz1, int px2, int pz2) {
+        int ax = px1 + 1 + r.nextInt(Math.max(1, px2 - px1 - 2));
+        int az = pz1 + 1 + r.nextInt(Math.max(1, pz2 - pz1 - 2));
+        // Scatter three soul sand tiles plus one bone block cap.
+        int[][] spots = {{ax, az}, {ax + 1, az}, {ax, az + 1}};
+        for (int[] s : spots)
+            place(world, chunkBox, s[0], y1 + 1, s[1], Blocks.SOUL_SAND.getDefaultState());
+        place(world, chunkBox, ax, y1 + 2, az, Blocks.BONE_BLOCK.getDefaultState());
+    }
+
+    /** Iron bars stack wall-adjacent (y1+1 to y1+3) + chain at y1+4 — exhaust vent look. */
+    private void placeForgeVent(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                                int x1, int y1, int z1, int x2, int z2) {
+        // Place against one of the four inner walls.
+        int side = r.nextInt(4);
+        int vx, vz;
+        switch (side) {
+            case 0  -> { vx = x1 + 1; vz = (z1 + z2) / 2; }
+            case 1  -> { vx = x2 - 1; vz = (z1 + z2) / 2; }
+            case 2  -> { vx = (x1 + x2) / 2; vz = z1 + 1; }
+            default -> { vx = (x1 + x2) / 2; vz = z2 - 1; }
+        }
+        BlockState bars = Blocks.IRON_BARS.getDefaultState()
+                .with(Properties.NORTH, true).with(Properties.SOUTH, true);
+        for (int dy = 1; dy <= 3; dy++)
+            place(world, chunkBox, vx, y1 + dy, vz, bars);
+        place(world, chunkBox, vx, y1 + 4, vz, Blocks.CHAIN.getDefaultState());
+    }
+
     // ── Boss forge ────────────────────────────────────────────────────────────
 
     /**
@@ -547,6 +740,10 @@ public class PhoenixForgePiece extends StructurePiece {
         // Ceiling depth variation (up to 2 extra layers in the tall room).
         addCeilingDepth(world, chunkBox, x1, y1, z1, x2, y2, z2);
 
+        // Wall and ceiling modules for the boss arena.
+        addForgeWallTrim(world, chunkBox, x1, y1, z1, x2, y2, z2);
+        addForgeCeilingRibs(world, chunkBox, x1, y1, z1, x2, y2, z2);
+
         // Iron bar grates at y1 for all interior positions.
         BlockState fullBar = Blocks.IRON_BARS.getDefaultState()
                 .with(Properties.NORTH, true).with(Properties.SOUTH, true)
@@ -559,7 +756,7 @@ public class PhoenixForgePiece extends StructurePiece {
         int platHalf = 12;
         for (int x = cx - platHalf; x <= cx + platHalf; x++)
             for (int z = cz - platHalf; z <= cz + platHalf; z++)
-                place(world, chunkBox, x, y1, z, forgeFloorBlock(r));
+                place(world, chunkBox, x, y1, z, forgeFloorBlock(x, z));
 
         // Walkway from each connected entry face to the platform edge.
         int pitW = 3;

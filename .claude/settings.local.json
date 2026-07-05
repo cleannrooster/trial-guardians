@@ -44,7 +44,27 @@
       "Bash(cp -r src/main/java/com common/src/main/java/)",
       "Bash(cp -r src/main/resources/assets common/src/main/resources/)",
       "Bash(cp -r src/main/resources/data common/src/main/resources/)",
-      "Bash(xargs sed *)"
+      "Bash(xargs sed *)",
+      "Bash(xargs -I{} bash -c 'jar tf \"{}\" 2>/dev/null | grep -l \"WorldProperties\\\\|WorldAccess\" && echo \"{}\"')",
+      "Bash(xargs -I{} sh -c 'jar tf \"{}\" 2>/dev/null | grep -q \"StructureWorldAccess\" && echo \"{}\"')",
+      "Bash(javap -public \"net/minecraft/world/StructureWorldAccess.class\")",
+      "Bash(javap -c \"net/minecraft/world/gen/chunk/placement/RandomSpreadStructurePlacement.class\")",
+      "Bash(javap -c \"net/minecraft/util/math/random/ChunkRandom.class\")",
+      "Bash(cat data/minecraft/worldgen/configured_feature/forest_rock.json)",
+      "Bash(cat data/minecraft/worldgen/configured_feature/disk_gravel.json)",
+      "Bash(cat data/minecraft/worldgen/configured_feature/patch_grass.json)",
+      "Bash(cat data/minecraft/worldgen/configured_feature/patch_dead_bush.json)",
+      "Bash(xargs ls *)",
+      "Bash(javap -public net/minecraft/world/dimension/DimensionType.class)",
+      "Bash(javap -public net/minecraft/world/gen/feature/FeatureContext.class)",
+      "WebFetch(domain:maven.architectury.dev)",
+      "Bash(./gradlew :common:compileJava)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\eannc\\\\Documents\\\\Mods\\\\four-guardians\" -Recurse -Directory)",
+      "Bash(Select-Object -First 30)",
+      "Bash(grep \"\\\\.java$\")",
+      "Bash(cd \"C:\\\\Users\\\\eannc\\\\Documents\\\\Mods\\\\four-guardians\" && rm common/src/main/resources/data/trial_guardians/worldgen/placed_feature/*hint*.json common/src/main/resources/data/trial_guardians/worldgen/configured_feature/*hint*.json common/src/main/resources/data/trial_guardians/neoforge/biome_modifier/hydra_hints.json common/src/main/resources/data/trial_guardians/neoforge/biome_modifier/minotaur_hints.json common/src/main/resources/data/trial_guardians/neoforge/biome_modifier/phoenix_hints_overworld.json common/src/main/resources/data/trial_guardians/tags/worldgen/biome/hydra_surface_biomes.json common/src/main/resources/data/trial_guardians/tags/worldgen/biome/minotaur_surface_biomes.json common/src/main/resources/data/trial_guardians/tags/worldgen/biome/phoenix_surface_biomes.json)",
+      "Bash(grep -r \"HintFeature\\\\|HintFar\\\\|HintMedium\\\\|HintClose\\\\|ProximityToStructure\\\\|ModFeatureTypes\\\\|ModPlacementModifierTypes\\\\|registerHintFeatures\\\\|addHints\\\\|proximity_to_structure\\\\|hint_far\\\\|hint_medium\\\\|hint_close\" --include=\"*.java\" --include=\"*.json\" -l src)",
+      "Bash(grep -r \"HintFeature\\\\|HintFar\\\\|HintMedium\\\\|HintClose\\\\|ProximityToStructure\\\\|ModFeatureTypes\\\\|ModPlacementModifierTypes\\\\|registerHintFeatures\\\\|addHints\\\\|proximity_to_structure\\\\|hint_far\\\\|hint_medium\\\\|hint_close\" --include=\"*.java\" --include=\"*.json\" -rl common/src neoforge/src fabric/src)"
     ]
   }
 }

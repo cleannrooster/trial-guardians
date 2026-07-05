@@ -1,0 +1,26 @@
+{
+  "values": [
+    "#minecraft:is_savanna",
+    "#minecraft:is_hill",
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "#minecraft:is_badlands",
+    { "id": "#c:is_savanna", "required": false },
+    { "id": "#c:is_mountain", "required": false },
+    { "id": "#c:is_forest", "required": false },
+    { "id": "#c:is_plains", "required": false },
+    { "id": "#c:is_taiga", "required": false },
+    { "id": "#c:is_peak", "required": false },
+    { "id": "#c:is_snowy", "required": false },
+    { "id": "#c:is_desert", "required": false },
+    { "id": "#c:is_badlands", "required": false },
+    { "id": "#c:is_dry_overworld", "required": false },
+    { "id": "#c:is_volcanic", "required": false },
+    { "id": "#terralith:reference/mountain_peak", "required": false },
+    { "id": "#terralith:reference/mountain", "required": false },
+    { "id": "#terralith:reference/badlands_all", "required": false },
+    { "id": "#terralith:reference/savanna", "required": false },
+    { "id": "#terralith:reference/mountain_slope", "required": false },
+    { "id": "#terralith:reference/plains", "required": false }
+  ]
+}

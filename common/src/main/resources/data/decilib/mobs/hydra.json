@@ -41,7 +41,7 @@
   "attributes": {
     "max_health":           120.0,
     "attack_damage":         10.0,
-    "movement_speed":         0.25,
+    "movement_speed":         0.35,
     "follow_range":          28.0,
     "knockback_resistance":   0.25,
     "melee_range":           2

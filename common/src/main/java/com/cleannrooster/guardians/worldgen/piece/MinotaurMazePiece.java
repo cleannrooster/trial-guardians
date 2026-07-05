@@ -185,8 +185,18 @@ public class MinotaurMazePiece extends StructurePiece {
         if (posHash(x >> 1, y >> 1, z >> 1) == 15) {
             return oreVeinBlock(y, posHash(x, y, z) & 3);
         }
-        int zone = posHash(x >> 2, y >> 1, z >> 2);
-        int fine = posHash(x, y, z) & 3;
+        // +2 offsets the grid so the room center falls at the center of a panel, not its edge.
+        int cx = (boundingBox.getMinX() + boundingBox.getMaxX()) / 2;
+        int cy = (boundingBox.getMinY() + boundingBox.getMaxY()) / 2;
+        int cz = (boundingBox.getMinZ() + boundingBox.getMaxZ()) / 2;
+        int px = Math.floorDiv(x - cx + 2, 5);
+        int py = Math.floorDiv(y - cy + 2, 5);
+        int pz = Math.floorDiv(z - cz + 2, 5);
+        // Adjacent panels always shift group by 3 or 5 (mod 8); no material spans >2 groups,
+        // so no orthogonal neighbor can share the same material.
+        int group = Math.floorMod(px * 3 + py * 5 + pz * 3, 8);
+        int zone  = group * 2 + (posHash(px, py, pz) & 1);
+        int fine  = posHash(px ^ 7, py ^ 13, pz ^ 3) & 3;
         return switch (paletteKind) {
             case STANDARD -> standardCaveBlock(zone, fine);
             case FLOODED  -> floodedCaveBlock(zone, fine);
@@ -205,40 +215,29 @@ public class MinotaurMazePiece extends StructurePiece {
 
     private BlockState standardCaveBlock(int zone, int fine) {
         return switch (zone) {
-            case 0, 1, 2, 3 -> Blocks.STONE.getDefaultState();
-            case 4, 5, 6    -> fine <= 1 ? Blocks.MOSSY_COBBLESTONE.getDefaultState()
-                                         : Blocks.COBBLESTONE.getDefaultState();
-            case 7, 8, 9    -> switch (fine) {
-                case 0  -> Blocks.ANDESITE.getDefaultState();
-                case 1  -> Blocks.POLISHED_ANDESITE.getDefaultState();
-                case 2  -> Blocks.DIORITE.getDefaultState();
-                default -> Blocks.STONE.getDefaultState();
-            };
-            case 10, 11     -> fine == 0 ? Blocks.GRAVEL.getDefaultState()
-                                         : Blocks.COBBLESTONE.getDefaultState();
-            case 12, 13     -> fine <= 1 ? Blocks.DEEPSLATE.getDefaultState()
-                                         : Blocks.COBBLED_DEEPSLATE.getDefaultState();
-            default         -> switch (fine) {
-                case 0  -> Blocks.MOSSY_COBBLESTONE.getDefaultState();
-                case 1  -> Blocks.GRAVEL.getDefaultState();
-                case 2  -> Blocks.COBBLED_DEEPSLATE.getDefaultState();
-                default -> Blocks.STONE.getDefaultState();
-            };
+            case 0, 1, 2, 3, 4, 5 -> fine == 0 ? Blocks.CRACKED_STONE_BRICKS.getDefaultState()
+                                                : Blocks.STONE_BRICKS.getDefaultState();
+            case 6, 7              -> Blocks.TUFF_BRICKS.getDefaultState();
+            case 8, 9              -> Blocks.POLISHED_BASALT.getDefaultState();
+            case 10, 11            -> fine <= 1 ? Blocks.DEEPSLATE_BRICKS.getDefaultState()
+                                                : Blocks.COBBLED_DEEPSLATE.getDefaultState();
+            default                -> fine == 0 ? Blocks.CHISELED_STONE_BRICKS.getDefaultState()
+                                                : Blocks.CRACKED_STONE_BRICKS.getDefaultState();
         };
     }
 
-    /** Wet, abandoned mine: mossy cobblestone / clay / dripstone / packed mud. */
+    /** Wet, abandoned mine: mossy stone bricks / clay / dripstone / cobbled deepslate. */
     private BlockState floodedCaveBlock(int zone, int fine) {
         return switch (zone) {
-            case 0, 1, 2, 3, 4, 5, 6 -> fine <= 1 ? Blocks.MOSSY_COBBLESTONE.getDefaultState()
-                                                    : Blocks.COBBLESTONE.getDefaultState();
-            case 7, 8               -> fine == 0 ? Blocks.CLAY.getDefaultState()
-                                                  : Blocks.GRAVEL.getDefaultState();
-            case 9, 10              -> Blocks.DRIPSTONE_BLOCK.getDefaultState();
-            case 11, 12             -> fine <= 1 ? Blocks.PACKED_MUD.getDefaultState()
-                                                 : Blocks.COBBLESTONE.getDefaultState();
-            default                 -> fine == 0 ? Blocks.MOSSY_COBBLESTONE.getDefaultState()
-                                                 : Blocks.COBBLED_DEEPSLATE.getDefaultState();
+            case 0, 1, 2, 3, 4, 5 -> fine <= 1 ? Blocks.MOSSY_STONE_BRICKS.getDefaultState()
+                                                : Blocks.STONE_BRICKS.getDefaultState();
+            case 6, 7              -> fine == 0 ? Blocks.CLAY.getDefaultState()
+                                                : Blocks.COBBLED_DEEPSLATE.getDefaultState();
+            case 8, 9              -> Blocks.DRIPSTONE_BLOCK.getDefaultState();
+            case 10, 11            -> fine <= 1 ? Blocks.MOSSY_STONE_BRICKS.getDefaultState()
+                                                : Blocks.CRACKED_STONE_BRICKS.getDefaultState();
+            default                -> fine == 0 ? Blocks.MOSSY_STONE_BRICKS.getDefaultState()
+                                                : Blocks.COBBLED_DEEPSLATE.getDefaultState();
         };
     }
 
@@ -247,25 +246,30 @@ public class MinotaurMazePiece extends StructurePiece {
         return switch (zone) {
             case 0, 1, 2, 3, 4, 5 -> fine <= 1 ? Blocks.DEEPSLATE.getDefaultState()
                                                 : Blocks.COBBLED_DEEPSLATE.getDefaultState();
-            case 6, 7, 8           -> switch (fine) {
+            case 6, 7              -> switch (fine) {
                 case 0  -> Blocks.DEEPSLATE_BRICKS.getDefaultState();
                 case 1  -> Blocks.CRACKED_DEEPSLATE_BRICKS.getDefaultState();
                 default -> Blocks.COBBLED_DEEPSLATE.getDefaultState();
             };
-            case 9, 10             -> Blocks.TUFF.getDefaultState();
-            case 11, 12            -> fine <= 1 ? Blocks.DEEPSLATE_TILES.getDefaultState()
+            case 8, 9              -> Blocks.TUFF.getDefaultState();
+            case 10, 11            -> fine <= 1 ? Blocks.DEEPSLATE_TILES.getDefaultState()
                                                 : Blocks.CRACKED_DEEPSLATE_TILES.getDefaultState();
             default                -> fine == 0 ? Blocks.COBBLED_DEEPSLATE.getDefaultState()
                                                 : Blocks.DEEPSLATE.getDefaultState();
         };
     }
 
-    private BlockState floorBlock(Random r) {
-        float f = r.nextFloat();
-        if (f < 0.50f) return Blocks.COBBLESTONE.getDefaultState();
-        if (f < 0.70f) return Blocks.MOSSY_COBBLESTONE.getDefaultState();
-        if (f < 0.88f) return Blocks.STONE_BRICKS.getDefaultState();
-        return Blocks.GRAVEL.getDefaultState();
+    private BlockState floorBlock(int x, int z) {
+        int cx = (boundingBox.getMinX() + boundingBox.getMaxX()) / 2;
+        int cz = (boundingBox.getMinZ() + boundingBox.getMaxZ()) / 2;
+        int px = Math.floorDiv(x - cx + 2, 5);
+        int pz = Math.floorDiv(z - cz + 2, 5);
+        int group = Math.floorMod(px * 3 + pz * 5, 8);
+        int h = group * 2 + (posHash(px, 0, pz) & 1);
+        if (h < 9)  return Blocks.STONE_BRICKS.getDefaultState();
+        if (h < 12) return Blocks.CRACKED_STONE_BRICKS.getDefaultState();
+        if (h < 14) return Blocks.TUFF_BRICKS.getDefaultState();
+        return Blocks.COBBLED_DEEPSLATE.getDefaultState();
     }
 
     // ── Entry room ────────────────────────────────────────────────────────────
@@ -287,24 +291,32 @@ public class MinotaurMazePiece extends StructurePiece {
         // Floor.
         for (int x = x1 + 1; x <= x2 - 1; x++)
             for (int z = z1 + 1; z <= z2 - 1; z++)
-                place(world, chunkBox, x, y1, z, floorBlock(r));
+                place(world, chunkBox, x, y1, z, floorBlock(x, z));
+        addFloorBorder(world, chunkBox, x1, y1, z1, x2, z2);
 
         int midX = (x1 + x2) / 2;
+        // N/S doors align with the BURROW walkway centre, which sits PATH_W/2 east of the
+        // room's geometric midX (the entry box is centred on baseX but the burrow walkway
+        // centre is at baseX + PATH_W/2).
+        int doorMidX = midX + PATH_W / 2;
 
         // North opening connects to north-arm BURROWs.
         if ((connectionMask & NORTH_BIT) != 0) {
-            for (int x = midX - 1; x <= midX + 1; x++)
+            for (int x = doorMidX - 1; x <= doorMidX + 1; x++)
                 for (int y = y1 + 1; y <= y1 + 5; y++)
                     place(world, chunkBox, x, y, z1, Blocks.AIR.getDefaultState());
         }
 
         // South opening connects to first south-arm BURROW.
         if ((connectionMask & SOUTH_BIT) != 0) {
-            for (int x = midX - 1; x <= midX + 1; x++)
+            for (int x = doorMidX - 1; x <= doorMidX + 1; x++)
                 for (int y = y1 + 1; y <= y1 + 5; y++)
                     place(world, chunkBox, x, y, z2, Blocks.AIR.getDefaultState());
         }
 
+        addWallPilasters(world, chunkBox, x1, y1, z1, x2, y2, z2);
+        addCeilingRibs(world, chunkBox, x1, y1, z1, x2, y2, z2);
+        addMinotaurDecorations(world, chunkBox, r, x1, y1, z1, x2, y2, z2);
         addLanterns(world, chunkBox, x1, y1, z1, x2, y2, z2);
     }
 
@@ -371,7 +383,7 @@ public class MinotaurMazePiece extends StructurePiece {
         // Walkway floor.
         for (int x = x1 + WALL_W; x <= pathEnd; x++)
             for (int z = z1 + 1; z <= z2 - 1; z++)
-                place(world, chunkBox, x, y1, z, floorBlock(r));
+                place(world, chunkBox, x, y1, z, floorBlock(x, z));
 
         // Iron bar railing at the void edge (pathEnd column, above floor level).
         // Connections are set explicitly: each bar connects N/S to its neighbors in the row.
@@ -402,8 +414,18 @@ public class MinotaurMazePiece extends StructurePiece {
         carveWestOpening(world, chunkBox, x1, y1, z1 + (z2 - z1) / 4,   WEST_2_BIT);
         carveWestOpening(world, chunkBox, x1, y1, z2 - (z2 - z1) / 4,   WEST_3_BIT);
 
-        // Mine support frames along the walkway path.
-        addMineSupports(world, chunkBox, x1 + WALL_W, y1, z1, pathEnd, y2, z2);
+
+        // Walkway edge trim: tuff brick columns at the path-boundary positions on end walls.
+        BlockState edgeTrim = Blocks.TUFF_BRICKS.getDefaultState();
+        for (int y = y1 + 1; y <= y2 - 1; y++) {
+            place(world, chunkBox, x1 + WALL_W, y, z1, edgeTrim);
+            place(world, chunkBox, x1 + WALL_W, y, z2, edgeTrim);
+            place(world, chunkBox, pathEnd, y, z1, edgeTrim);
+            place(world, chunkBox, pathEnd, y, z2, edgeTrim);
+        }
+
+        // Ceiling ribs across the full burrow width — low, oppressive coffered effect.
+        addCeilingRibs(world, chunkBox, x1, y1, z1, x2, y2, z2);
 
         // Soul lanterns hanging from ceiling over the walkway.
         addLanterns(world, chunkBox, x1 + WALL_W, y1, z1, pathEnd, y2, z2);
@@ -483,7 +505,8 @@ public class MinotaurMazePiece extends StructurePiece {
         // Floor.
         for (int x = x1 + 1; x <= x2 - 1; x++)
             for (int z = z1 + 1; z <= z2 - 1; z++)
-                place(world, chunkBox, x, y1, z, floorBlock(r));
+                place(world, chunkBox, x, y1, z, floorBlock(x, z));
+        addFloorBorder(world, chunkBox, x1, y1, z1, x2, z2);
 
         BlockState air = Blocks.AIR.getDefaultState();
 
@@ -508,6 +531,9 @@ public class MinotaurMazePiece extends StructurePiece {
                 for (int y = y1 + 1; y <= y1 + 5; y++)
                     place(world, chunkBox, x, y, z2, air);
 
+        addWallPilasters(world, chunkBox, x1, y1, z1, x2, y2, z2);
+        addCeilingRibs(world, chunkBox, x1, y1, z1, x2, y2, z2);
+
         // Mine support frames.
         addMineSupports(world, chunkBox, x1, y1, z1, x2, y2, z2);
 
@@ -523,19 +549,11 @@ public class MinotaurMazePiece extends StructurePiece {
                     Blocks.BARREL.getDefaultState(), LOOT_COMMON);
         }
 
-        // Trial spawner with 60% chance — both zombie and skeleton in the pool.
-        if (r.nextFloat() < 0.60f) {
-            placeTrialSpawner(world, chunkBox, midX, y1 + 1, midZ,
+        // Trial spawner
+        placeTrialSpawner(world, chunkBox, midX, y1 + 1, midZ,
                     "minecraft:zombie", "minecraft:skeleton");
-        }
 
-        // Bone block scatter.
-        for (int i = 0; i < 4; i++) {
-            int bx = x1 + 1 + r.nextInt(Math.max(1, x2 - x1 - 1));
-            int bz = z1 + 1 + r.nextInt(Math.max(1, z2 - z1 - 1));
-            if (r.nextFloat() < 0.4f)
-                place(world, chunkBox, bx, y1 + 1, bz, Blocks.BONE_BLOCK.getDefaultState());
-        }
+        addMinotaurDecorations(world, chunkBox, r, x1, y1, z1, x2, y2, z2);
 
         addLanterns(world, chunkBox, x1, y1, z1, x2, y2, z2);
     }
@@ -580,7 +598,7 @@ public class MinotaurMazePiece extends StructurePiece {
                         bs = air;
                     } else if (y == y1) {
                         // Ring floor.
-                        bs = floorBlock(r);
+                        bs = floorBlock(x, z);
                     } else if (y == y2) {
                         // Ring ceiling.
                         bs = caveBlock(x, y, z);
@@ -681,7 +699,8 @@ public class MinotaurMazePiece extends StructurePiece {
         // Floor.
         for (int x = x1 + 1; x <= x2 - 1; x++)
             for (int z = z1 + 1; z <= z2 - 1; z++)
-                place(world, chunkBox, x, y1, z, floorBlock(r));
+                place(world, chunkBox, x, y1, z, floorBlock(x, z));
+        addFloorBorder(world, chunkBox, x1, y1, z1, x2, z2);
 
         BlockState air = Blocks.AIR.getDefaultState();
 
@@ -698,21 +717,195 @@ public class MinotaurMazePiece extends StructurePiece {
                     place(world, chunkBox, x, y, z2, air);
 
         addMineSupports(world, chunkBox, x1, y1, z1, x2, y2, z2);
+        addCeilingRibs(world, chunkBox, x1, y1, z1, x2, y2, z2);
         addLanterns(world, chunkBox, x1, y1, z1, x2, y2, z2);
+    }
+
+    // ── Wall and ceiling modules ──────────────────────────────────────────────
+
+    /** Tuff brick perimeter ring on the room floor — darkens the edge, separates wall from interior.
+     *  Skips the 3-wide gap in front of each active doorway so no trim appears at the threshold. */
+    private void addFloorBorder(StructureWorldAccess world, BlockBox chunkBox,
+                                 int x1, int y1, int z1, int x2, int z2) {
+        BlockState trim = Blocks.TUFF_BRICKS.getDefaultState();
+        int midX = (x1 + x2) / 2, midZ = (z1 + z2) / 2;
+        // Entry room's N/S doors are offset from the room centre to align with the BURROW walkway.
+        int nsDoorMidX = (kind == RoomKind.ENTRY) ? midX + PATH_W / 2 : midX;
+        boolean hasN = (connectionMask & NORTH_BIT) != 0;
+        boolean hasS = (connectionMask & SOUTH_BIT) != 0;
+        boolean hasE = (connectionMask & EAST_BIT)  != 0;
+        boolean hasW = (connectionMask & WEST_BIT)  != 0;
+        for (int x = x1 + 1; x <= x2 - 1; x++) {
+            if (!hasN || Math.abs(x - nsDoorMidX) > 1) place(world, chunkBox, x, y1, z1 + 1, trim);
+            if (!hasS || Math.abs(x - nsDoorMidX) > 1) place(world, chunkBox, x, y1, z2 - 1, trim);
+        }
+        for (int z = z1 + 2; z <= z2 - 2; z++) {
+            if (!hasW || Math.abs(z - midZ) > 1) place(world, chunkBox, x1 + 1, y1, z, trim);
+            if (!hasE || Math.abs(z - midZ) > 1) place(world, chunkBox, x2 - 1, y1, z, trim);
+        }
+    }
+
+    /**
+     * Wall pilasters: polished basalt corner columns + tuff brick intermediate columns
+     * every 4 blocks along each wall face. Door openings are skipped via connectionMask.
+     * Called after openings are carved so pilasters never re-fill a doorway.
+     */
+    private void addWallPilasters(StructureWorldAccess world, BlockBox chunkBox,
+                                   int x1, int y1, int z1, int x2, int y2, int z2) {
+        BlockState corner = Blocks.POLISHED_BASALT.getDefaultState();
+        BlockState mid    = Blocks.TUFF_BRICKS.getDefaultState();
+        int midX = (x1 + x2) / 2, midZ = (z1 + z2) / 2;
+        int nsDoorMidX = (kind == RoomKind.ENTRY) ? midX + PATH_W / 2 : midX;
+        boolean hasNorth = (connectionMask & NORTH_BIT) != 0;
+        boolean hasSouth = (connectionMask & SOUTH_BIT) != 0;
+        boolean hasEast  = (connectionMask & EAST_BIT)  != 0;
+        boolean hasWest  = (connectionMask & WEST_BIT)  != 0;
+
+        // Corner pilasters: polished basalt columns at the two inner edges of each wall corner.
+        for (int y = y1 + 1; y <= y2 - 1; y++) {
+            place(world, chunkBox, x1 + 1, y, z1, corner);
+            place(world, chunkBox, x2 - 1, y, z1, corner);
+            place(world, chunkBox, x1 + 1, y, z2, corner);
+            place(world, chunkBox, x2 - 1, y, z2, corner);
+            place(world, chunkBox, x1, y, z1 + 1, corner);
+            place(world, chunkBox, x1, y, z2 - 1, corner);
+            place(world, chunkBox, x2, y, z1 + 1, corner);
+            place(world, chunkBox, x2, y, z2 - 1, corner);
+        }
+        // Intermediate pilasters every 4 blocks on N/S walls, skip door zone.
+        for (int x = x1 + 3; x <= x2 - 3; x += 4) {
+            boolean atDoor = Math.abs(x - nsDoorMidX) <= 1;
+            for (int y = y1 + 1; y <= y2 - 1; y++) {
+                if (!hasNorth || !atDoor) place(world, chunkBox, x, y, z1, mid);
+                if (!hasSouth || !atDoor) place(world, chunkBox, x, y, z2, mid);
+            }
+        }
+        // Intermediate pilasters every 4 blocks on E/W walls, skip door zone.
+        for (int z = z1 + 3; z <= z2 - 3; z += 4) {
+            boolean atDoor = Math.abs(z - midZ) <= 1;
+            for (int y = y1 + 1; y <= y2 - 1; y++) {
+                if (!hasEast  || !atDoor) place(world, chunkBox, x2, y, z, mid);
+                if (!hasWest  || !atDoor) place(world, chunkBox, x1, y, z, mid);
+            }
+        }
+    }
+
+    /**
+     * Ceiling ribs: deepslate brick strips at y2-1 across the room every 5 blocks
+     * along the longer axis. Creates a coffered, oppressive overhead. Lanterns placed
+     * afterward overwrite rib blocks at chain positions — correct architecturally.
+     */
+    private void addCeilingRibs(StructureWorldAccess world, BlockBox chunkBox,
+                                 int x1, int y1, int z1, int x2, int y2, int z2) {
+        if (y2 - y1 < 4) return;
+        BlockState rib = Blocks.DEEPSLATE_BRICKS.getDefaultState();
+        boolean longerZ = (z2 - z1) >= (x2 - x1);
+        if (longerZ) {
+            for (int z = z1 + 4; z <= z2 - 2; z += 5)
+                for (int x = x1 + 1; x <= x2 - 1; x++)
+                    place(world, chunkBox, x, y2 - 1, z, rib);
+        } else {
+            for (int x = x1 + 4; x <= x2 - 2; x += 5)
+                for (int z = z1 + 1; z <= z2 - 1; z++)
+                    place(world, chunkBox, x, y2 - 1, z, rib);
+        }
     }
 
     // ── Lanterns ──────────────────────────────────────────────────────────────
 
     private void addLanterns(StructureWorldAccess world, BlockBox chunkBox,
                              int x1, int y1, int z1, int x2, int y2, int z2) {
-        BlockState chain      = Blocks.CHAIN.getDefaultState();
+        BlockState chain       = Blocks.CHAIN.getDefaultState();
         BlockState soulLantern = Blocks.SOUL_LANTERN.getDefaultState()
-                                        .with(LanternBlock.HANGING, true);
-        for (int x = x1 + 3; x <= x2 - 2; x += 6)
-            for (int z = z1 + 3; z <= z2 - 2; z += 6) {
+                                         .with(LanternBlock.HANGING, true);
+        // Sparse grid — darkness preserved; soul lanterns give dim blue-green cast.
+        for (int x = x1 + 4; x <= x2 - 2; x += 8)
+            for (int z = z1 + 4; z <= z2 - 2; z += 8) {
                 place(world, chunkBox, x, y2 - 1, z, chain);
                 place(world, chunkBox, x, y2 - 2, z, soulLantern);
             }
+    }
+
+    // ── Decoration pool ───────────────────────────────────────────────────────
+
+    private void addMinotaurDecorations(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                                        int x1, int y1, int z1, int x2, int y2, int z2) {
+        // Corridors and arena handled by their own generators; skip them here.
+        if (kind == RoomKind.BURROW || kind == RoomKind.TORUS || kind == RoomKind.EW_CONNECTOR)
+            return;
+
+        int pick = r.nextInt(3);
+        switch (pick) {
+            case 0 -> placeOfferingTable(world, chunkBox, r, x1, y1, z1, x2, y2, z2);
+            case 1 -> placeBonePile(world, chunkBox, r, x1, y1, z1, x2, z2);
+            case 2 -> placeFloorCrack(world, chunkBox, r, x1, y1, z1, x2, z2);
+        }
+        // Secondary lightweight decoration with 35% chance.
+        if (r.nextFloat() < 0.35f) {
+            placeCeilingTrophy(world, chunkBox, r, x1, y1, z1, x2, y2, z2);
+        }
+    }
+
+    /** Chiseled stone bricks pedestal + bone block or potted dead bush at a wall corner. */
+    private void placeOfferingTable(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                                    int x1, int y1, int z1, int x2, int y2, int z2) {
+        int midX = (x1 + x2) / 2;
+        int midZ = (z1 + z2) / 2;
+        // Pick a corner far from the door (offset 2 inward from each wall, skip midX±1).
+        int[] xs = {x1 + 2, x2 - 2};
+        int[] zs = {z1 + 2, z2 - 2};
+        for (int tx : xs) {
+            for (int tz : zs) {
+                // Avoid placing inside any door zone.
+                if (Math.abs(tx - midX) <= 1 || Math.abs(tz - midZ) <= 1) continue;
+                place(world, chunkBox, tx, y1 + 1, tz, Blocks.CHISELED_STONE_BRICKS.getDefaultState());
+                BlockState top = r.nextBoolean()
+                        ? Blocks.BONE_BLOCK.getDefaultState()
+                        : Blocks.POTTED_DEAD_BUSH.getDefaultState();
+                place(world, chunkBox, tx, y1 + 2, tz, top);
+                return;
+            }
+        }
+    }
+
+    /** 2–4 bone blocks scattered on the interior floor. */
+    private void placeBonePile(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                               int x1, int y1, int z1, int x2, int z2) {
+        int count = 2 + r.nextInt(3);
+        for (int i = 0; i < count; i++) {
+            int bx = x1 + 2 + r.nextInt(Math.max(1, x2 - x1 - 3));
+            int bz = z1 + 2 + r.nextInt(Math.max(1, z2 - z1 - 3));
+            place(world, chunkBox, bx, y1 + 1, bz, Blocks.BONE_BLOCK.getDefaultState());
+        }
+    }
+
+    /** 3–5 block line of cracked stone bricks / deepslate tiles replacing floor. */
+    private void placeFloorCrack(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                                 int x1, int y1, int z1, int x2, int z2) {
+        int len = 3 + r.nextInt(3);
+        int midX = (x1 + x2) / 2;
+        int midZ = (z1 + z2) / 2;
+        boolean alongX = r.nextBoolean();
+        for (int i = 0; i < len; i++) {
+            int cx = alongX ? midX - len / 2 + i : midX;
+            int cz = alongX ? midZ              : midZ - len / 2 + i;
+            BlockState bs = (i % 2 == 0)
+                    ? Blocks.CRACKED_STONE_BRICKS.getDefaultState()
+                    : Blocks.DEEPSLATE_TILES.getDefaultState();
+            place(world, chunkBox, cx, y1, cz, bs);
+        }
+    }
+
+    /** Chain-chain-bone trophy hanging from the ceiling (only if room is tall enough). */
+    private void placeCeilingTrophy(StructureWorldAccess world, BlockBox chunkBox, Random r,
+                                    int x1, int y1, int z1, int x2, int y2, int z2) {
+        if (y2 - y1 < 6) return;
+        int tx = x1 + 2 + r.nextInt(Math.max(1, x2 - x1 - 3));
+        int tz = z1 + 2 + r.nextInt(Math.max(1, z2 - z1 - 3));
+        BlockState chain = Blocks.CHAIN.getDefaultState();
+        place(world, chunkBox, tx, y2 - 1, tz, chain);
+        place(world, chunkBox, tx, y2 - 2, tz, chain);
+        place(world, chunkBox, tx, y2 - 3, tz, Blocks.BONE_BLOCK.getDefaultState());
     }
 
     // ── Containers ───────────────────────────────────────────────────────────

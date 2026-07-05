@@ -1,12 +1,12 @@
 {
   "type": "trial_guardians:hydra",
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#trial_guardians:hydra_surface_biomes",
   "step": "surface_structures",
   "spawn_overrides": {},
   "start_height": {
     "type": "minecraft:uniform",
     "min_inclusive": {
-      "above_bottom": 40
+      "above_bottom": 30
     },
     "max_inclusive": {
       "above_bottom": 55

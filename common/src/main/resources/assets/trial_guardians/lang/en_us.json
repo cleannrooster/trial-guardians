@@ -5,7 +5,10 @@
 
   "entity.decilib.phoenix": "Guardian of the Phoenix",
   "entity.decilib.minotaur": "Guardian of the Minotaur",
-  "entity.decilib.hydra": "Guardian of the Hydra"
+  "entity.decilib.hydra": "Guardian of the Hydra",
 
+  "lore.decilib.phoenix": "Herein, my captor was refused redemption. His pleas for a new life were unanswered. Now new life surrounds him.",
+  "lore.decilib.minotaur": "Herein, my captor felt no emotion, and did not hesitate to inflict pain. Now all he feels is endless agony.",
+  "lore.decilib.hydra": "Herein, my captors wore many faces. Yet they obscured their true nature. Now it is apparent to all."
 
 }

@@ -41,9 +41,9 @@ dependencies {
         it.mappings("net.fabricmc:yarn:$rootProject.yarn_mappings:v2")
         it.mappings("dev.architectury:yarn-mappings-patch-neoforge:$rootProject.yarn_mappings_patch_neoforge_version")
     }
-    modImplementation "me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}"
-    modImplementation "mod.azure.azurelib:azurelib-neo-${project.azure_mc_version}:${project.azurelib_version}"
-    modImplementation "curse.maven:deci-lib-1532314:8051036"
+    modRuntimeOnly "me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}"
+    modRuntimeOnly "mod.azure.azurelib:azurelib-neo-${project.azure_mc_version}:${project.azurelib_version}"
+    modRuntimeOnly "curse.maven:deci-lib-1532314:8051036"
 }
 
 processResources {

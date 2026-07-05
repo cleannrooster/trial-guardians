@@ -1,12 +1,12 @@
 {
   "type": "trial_guardians:minotaur",
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#trial_guardians:minotaur_surface_biomes",
   "step": "surface_structures",
   "spawn_overrides": {},
   "start_height": {
     "type": "minecraft:uniform",
     "min_inclusive": { "above_bottom": 30 },
-    "max_inclusive": { "above_bottom": 45 }
+    "max_inclusive": { "above_bottom": 55 }
   },
   "burrow_count_min": 3,
   "burrow_count_max": 5,

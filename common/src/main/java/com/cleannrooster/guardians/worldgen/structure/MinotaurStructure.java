@@ -15,7 +15,11 @@ import net.minecraft.world.gen.structure.StructureType;
 
 import java.util.*;
 
+import net.minecraft.world.Heightmap;
+
+import com.cleannrooster.guardians.TrialGuardians;
 import com.cleannrooster.guardians.registry.ModStructureTypes;
+import com.cleannrooster.guardians.worldgen.piece.EntranceShaftPiece;
 import com.cleannrooster.guardians.worldgen.piece.MinotaurMazePiece;
 import com.cleannrooster.guardians.worldgen.piece.MinotaurMazePiece.PaletteKind;
 import com.cleannrooster.guardians.worldgen.piece.MinotaurMazePiece.RoomKind;
@@ -122,13 +126,28 @@ public class MinotaurStructure extends Structure {
         ChunkPos chunk = context.chunkPos();
         BlockPos origin = new BlockPos(chunk.getStartX(), startY, chunk.getStartZ());
 
-        List<MinotaurMazePiece> pieces = buildPieces(origin, context.random());
-        if (pieces.isEmpty()) return Optional.empty();
+        int shaftX = origin.getX();
+        int shaftZ = origin.getZ() + ENTRY_D / 2;
 
         return Optional.of(new StructurePosition(origin, collector -> {
+            List<MinotaurMazePiece> pieces = buildPieces(origin, context.random());
+            if (pieces.isEmpty()) return;
+
+            int shaftSurfaceY;
+            try {
+                shaftSurfaceY = context.chunkGenerator().getHeight(
+                        shaftX, shaftZ, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
+            } catch (Exception e) {
+                TrialGuardians.LOGGER.error("[TrialGuardians] MinotaurStructure shaft height check failed", e);
+                return;
+            }
+            EntranceShaftPiece shaft = new EntranceShaftPiece(
+                    EntranceShaftPiece.DungeonKind.MINOTAUR, shaftX, shaftZ, startY, shaftSurfaceY);
+
             for (MinotaurMazePiece piece : pieces) {
                 collector.addPiece(piece);
             }
+            collector.addPiece(shaft);
         }));
     }
 
@@ -216,7 +235,7 @@ public class MinotaurStructure extends Structure {
         int run2PathMidX  = burrowX2 + WALL_W + PATH_W / 2;
 
         // ── 1. Entry room ─────────────────────────────────────────────────────
-        int northArmCount = 1 + random.nextInt(2);   // 1–2 north-arm burrows
+        int northArmCount = 2 + random.nextInt(2);   // 2–3 north-arm burrows
         int entryX1 = baseX - ENTRY_W / 2;
         BlockBox entryBox = box(entryX1, baseY, baseZ, ENTRY_W, ENTRY_H, ENTRY_D);
         pieces.add(new MinotaurMazePiece(
@@ -302,7 +321,7 @@ public class MinotaurStructure extends Structure {
         curZ += connD;
 
         // ── 5. South run-2 (BURROWs going +Z, shifted east) ──────────────────
-        int run2Count = 2 + random.nextInt(2);  // 2–3
+        int run2Count = 1 + random.nextInt(2);  // 1–2
         for (int i = 0; i < run2Count; i++) {
             int burrowLen = 12 + random.nextInt(10);
             int qLen      = burrowLen / 4;

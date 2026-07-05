@@ -1,0 +1,22 @@
+{
+  "values": [
+    "#minecraft:allows_surface_slime_spawns",
+    "#minecraft:is_jungle",
+    "#minecraft:is_hill",
+    "#minecraft:is_forest",
+    "#minecraft:is_beach",
+    { "id": "#c:is_lush", "required": false },
+    { "id": "#c:is_mushroom", "required": false },
+    { "id": "#c:is_magical", "required": false },
+    { "id": "#c:is_floral", "required": false },
+    { "id": "#c:is_flower_forest", "required": false },
+    { "id": "#c:is_dense_vegetation/overworld", "required": false },
+    { "id": "#c:is_jungle", "required": false },
+    { "id": "#c:is_swamp", "required": false },
+    { "id": "#c:is_forest", "required": false },
+    { "id": "#c:is_savanna", "required": false },
+    { "id": "#terralith:reference/savanna", "required": false },
+    { "id": "#terralith:reference/swamp", "required": false },
+    { "id": "#terralith:reference/jungle", "required": false }
+  ]
+}
